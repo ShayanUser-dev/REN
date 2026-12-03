@@ -1,133 +1,77 @@
-# 🚀 REN Gateway
+# SHIVA HAIR COMPANY
 
-تونل VLESS over WebSocket با پنل مدیریت حرفه‌ای
+A premium, English-only international marketplace for connecting sellers and buyers of natural Iranian human hair. SHIVA is a **connection platform**, not a retail store: it does not process payments, hold funds, manage shipments, guarantee transactions, or present seller inventory as its own.
 
----
+## Run locally
 
-## 📌 نحوه کارکرد
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+export SECRET_KEY="replace-with-a-long-random-value"
+export ADMIN_PASSWORD_HASH="$(python scripts/hash_password.py)"
+export SITE_URL="http://localhost:8000"
+export SHIVA_DATA_DIR="$(pwd)/data"
+python main.py
+```
 
-REN Gateway یک تونل VLESS روی WebSocket است که روی Render (هاست رایگان) اجرا می‌شود.
+If `uvicorn` is unavailable, `python main.py` automatically uses the included threaded standard-library development server. Production uses uvicorn.
 
-نیازی به سرور VPS ندارید. فقط کافیه پروژه را فورک کنید و روی Render دیپلوی کنید.
+Run the complete end-to-end suite:
 
-بعد از دیپلوی، یک آدرس Render بهتون داده می‌شود که پنل مدیریت شماست.
+```bash
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
 
-### خلاصه نحوه استفاده:
+## Required configuration
 
-- 📱 اپلیکیشن v2rayNG یا NekoBox را نصب کنید
-- 🔗 لینک VLESS را از پنل کپی کنید
-- 📲 لینک را در اپلیکیشن وارد کنید
-- ✅ اتصال برقرار شد!
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Signs form-timing tokens and hashes rate-limit/session data. Required in production. |
+| `ADMIN_PASSWORD_HASH` | Preferred admin credential. Generate with `python scripts/hash_password.py`. |
+| `ADMIN_PASSWORD` | Development alternative to the hash. Never commit either value. |
+| `SITE_URL` | Canonical absolute origin, for example `https://shiva.example`. Enables secure cookies/HSTS. |
+| `SHIVA_DATA_DIR` | Durable directory containing `shiva.sqlite3` and `uploads/`. **Must be on a persistent disk.** |
+| `TRUST_PROXY_HEADERS` | Set `1` only behind a trusted proxy; `0` when exposed directly. |
+| `SHIVA_CONTACT_EMAIL`, `SHIVA_CONTACT_WHATSAPP`, `SHIVA_BUSINESS_EMAIL` | Optional initial public contact values. Admin settings override them. |
+| `SHIVA_SMTP_*` | Optional notification email for seller introductions; inquiries are always stored even if mail is not configured. |
 
----
+No admin password, company address, phone number, email, certification, partnership, statistic, listing, or testimonial is included by default.
 
-## ⚡ شروع سریع
+## Operating the admin dashboard
 
-### ۱. فورک کنید
-- روی دکمه **Fork** بالای این صفحه کلیک کنید
+1. Visit `/admin/login` and sign in with the configured credential. With no credential configured, login is disabled by design.
+2. Use **Listings** to approve, reject, return to pending, or remove submissions. Approval is a completeness/policy review, not authentication.
+3. Open a listing to edit specifications, remove photographs, record a moderation note, or set independent verification. An “Independently verified” public label requires an evidence summary and must never be applied automatically.
+4. Use **Inquiries** and **Reports** to review direct-introduction records and suspicious-listing reports.
+5. Use **Categories** to add, rename, sort, activate, or delete custom options. Required system options cannot be deleted. New origins appear in public filters only when an approved listing uses them.
+6. Use **Contact Settings** to enter the company’s real public email, WhatsApp, and business enquiry email. Blank values display “Not configured”.
 
-### ۲. به Render بروید
-- به [render.com](https://render.com) بروید
-- با اکانت GitHub وارد شوید
-- روی **New** → **Web Service** کلیک کنید
-- مخزن فورک شده خود را انتخاب کنید
+Sellers receive a one-time private management URL after submission. It allows edits, photo removal, inquiry review, and withdrawal. Editing an approved listing returns it to moderation. The URL is a capability link and cannot be recovered if lost.
 
-### ۳. تنظیمات دیپلوی
-- **Build Command:** `pip install -r requirements.txt`
-- **Start Command:** `python main.py`
-- **Name:** هر اسمی که دوست دارید
+## Storage and deployment
 
-### ۴. دیپلوی کنید
-- روی **Deploy** کلیک کنید
-- ⏳ حدود ۲-۳ دقیقه صبر کنید
+The application stores records in SQLite and seller-uploaded JPEG/PNG/WebP files under `SHIVA_DATA_DIR`. `render.yaml` provisions a 1 GB persistent disk at `/var/data`; free/ephemeral hosting is not suitable for real listings. Back up the database and uploads together. All uploads are signature-validated, renamed, served with `nosniff`, and never interpreted as active content.
 
-### ۵. وارد پنل شوید
-- بعد از دیپلوی، Render یک آدرس مثل این بهتون می‌ده:
-  ```
-  https://your-app-name.onrender.com
-  ```
-- آدرس پنل شما:
-  ```
-  https://your-app-name.onrender.com/login
-  ```
-- رمز عبور پیش‌فرض: `admin`
-- ⚠️ بعد از ورود حتماً رمز عبور را از بخش Security تغییر دهید
+## Image and research status
 
----
+External competitor websites and stock-photo providers were unreachable from the build sandbox. No competitor UI feature claims or third-party photo licenses were invented. The site uses uniquely generated, first-party SVG editorial artwork, explicitly labelled as artwork and never used as real inventory imagery. See:
 
-## 🎯 استفاده از پنل
+- `docs/01-competitor-research.md`
+- `docs/02-design-and-specification.md`
+- `docs/03-architecture.md`
+- `docs/05-image-sourcing.md`
+- `assets/IMAGE_SOURCES.md`
+- `docs/FINAL_REPORT.md`
 
-### ساخت لینک VLESS
-1. وارد پنل شوید
-2. روی **+ Add** کلیک کنید
-3. یک نام وارد کنید (مثلاً: `Ali`)
-4. حجم مصرفی را مشخص کنید (مثلاً: `1` GB)
-5. روی **Create** کلیک کنید
-6. لینک VLESS را کپی کنید یا QR Code را اسکن کنید
+Professional licensed photography remains a pre-launch creative and legal task.
 
-### اتصال با اپلیکیشن
-1. اپلیکیشن **v2rayNG** یا **NekoBox** را نصب کنید
-2. لینک VLESS را وارد کنید
-3. اتصال را فعال کنید
-4. 🎉 تمام! حالا می‌توانید از اینترنت آزاد استفاده کنید
+## Architecture
 
-### مدیریت لینک‌ها
-- 🔍 **جستجو:** در بخش Inbounds می‌توانید لینک‌ها را جستجو کنید
-- 🏷️ **فیلتر:** لینک‌ها را بر اساس وضعیت (فعال/غیرفعال) فیلتر کنید
-- ⚡ **فعال/غیرفعال:** با کلیک روی دکمه Toggle لینک را فعال یا غیرفعال کنید
-- 📊 **مصرف:** مصرف حجم هر لینک را ببینید
-- 🗑️ **حذف:** لینک‌های بدون استفاده را حذف کنید
-
----
-
-## 🖥️ بخش‌های پنل
-
-| بخش | توضیح |
-|------|-------|
-| 📊 Dashboard | نمای کلی آمار، نمودار ترافیک، مصرف CPU و RAM |
-| 🔗 Inbounds | مدیریت لینک‌های VLESS |
-| 📈 Traffic | آمار کلی مصرف ترافیک |
-| 🔒 Security | تغییر رمز عبور پنل |
-
----
-
-## 🌙 حالت شب و روز
-
-پنل از حالت **Dark Mode** (شب) و **Light Mode** (روز) پشتیبانی می‌کند. با کلیک روی آیکون ماه ☀️ در سایدبار می‌توانید بین این دو حالت جابجا شوید.
-
----
-
-## 🌐 زبان
-
-پنل از زبان‌های **انگلیسی** و **فارسی** پشتیبانی می‌کند. با کلیک روی دکمه **EN** یا **FA** در پایین سایدبار می‌توانید زبان را تغییر دهید.
-
----
-
-## 📝 نکات مهم
-
-- ⏰ پنل روی Render رایگان است. برای جلوگیری از خاموش شدن، یک کد keep-alive هر ۱۰ دقیقه پینگ می‌زند
-- 📊 مصرف CPU و RAM سرور در پنل نمایش داده می‌شود
-- 🔒 هر لینک می‌تواند حجم مصرفی متفاوت داشته باشد
-- 📱 پنل روی موبایل هم کار می‌کند
-- 🌍 برای پینگ بهتر، در تنظیمات Render ریجن را روی **Frankfurt (Germany)** تنظیم کنید
-
----
-
-## 🛠️ مشکل‌یابی
-
-| مشکل | راه‌حل |
-|------|--------|
-| ❌ پنل باز نمی‌شود | چند دقیقه صبر کنید، Render ممکن است کند باشد |
-| ❌ لینک وصل نمی‌شود | مطمئن شوید حجم لینک تمام نشده |
-| ❌ رمز عبور اشتباه است | رمز عبور پیش‌فرض `admin` است. آن را در بخش Security تغییر دهید |
-| ❌ نمودار ترافیک خالی است | چند دقیقه صبر کنید تا داده جمع شود |
-
----
-
-## 📄 لایسنس
-
-MIT License
-
----
-
-## 🙏 ساخته شده توسط AssA
+- Python ASGI application served by uvicorn
+- Server-rendered, accessible HTML; custom CSS/JS with no third-party runtime dependencies
+- SQLite database with parameterized queries
+- Persistent local seller-photo storage
+- CSRF-protected, hashed-session admin area
+- Public-form honeypots, signed timing tokens, and rate limits
+- SEO metadata, sitemap, robots.txt, microdata, and clean URLs
