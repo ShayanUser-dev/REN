@@ -1,12 +1,40 @@
 services:
   - type: web
-    name: ren-gateway
+    name: shiva-hair-company
     runtime: python
-    plan: free
+    plan: starter
     buildCommand: pip install -r requirements.txt
     startCommand: python main.py
     envVars:
-      - key: ADMIN_PASSWORD
-        value: admin
       - key: SECRET_KEY
         generateValue: true
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: SHIVA_DATA_DIR
+        value: /var/data
+      - key: TRUST_PROXY_HEADERS
+        value: "1"
+      - key: SHIVA_CONTACT_EMAIL
+        sync: false
+      - key: SHIVA_CONTACT_WHATSAPP
+        sync: false
+      - key: SHIVA_BUSINESS_EMAIL
+        sync: false
+      - key: SHIVA_SMTP_HOST
+        sync: false
+      - key: SHIVA_SMTP_PORT
+        sync: false
+      - key: SHIVA_SMTP_USER
+        sync: false
+      - key: SHIVA_SMTP_PASSWORD
+        sync: false
+      - key: SHIVA_SMTP_FROM
+        sync: false
+      - key: SHIVA_SMTP_STARTTLS
+        sync: false
+    disk:
+      name: shiva-data
+      mountPath: /var/data
+      sizeGB: 1
